@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopee 马来站商品上架工作流"
+  short_description: "从飞书和妙手逐件接续处理，完成素材、审核、定价、刊登、促销及台账回写"
+  default_prompt: "用 $shopee-my-listing-workflow 处理我指定的飞书选品批次，按已授权阶段执行，并记录每件商品的核验与续跑位置。"
