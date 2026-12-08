@@ -10,12 +10,12 @@
 
 | Skill | 当前版本 | 示例指令 |
 | --- | --- | --- |
-| [Shopee 马来站商品上架工作流](skills/shopee-my-listing-workflow/SKILL.md) | 1.0.0 | 用 `$shopee-my-listing-workflow` 处理飞书选品台账里指定的批次，从现有进度接续，按本批授权处理并回写状态。 |
+| [Shopee 马来站商品上架工作流](skills/shopee-my-listing-workflow/SKILL.md) | 1.0.1 | 用 `$shopee-my-listing-workflow` 处理飞书选品台账里指定的批次，从现有进度接续，按本批授权处理并回写状态。 |
 | [妙手商品文案优化](skills/miaoshou-listing-edit/SKILL.md) | 1.4.0 | 用 `$miaoshou-listing-edit` 优化当前商品的双语核心词标题、多场景英文描述和 SKU 名称，直接填入编辑器后告诉我。 |
-| [商品图英文翻译与验收](skills/product-image-localization/SKILL.md) | 1.0.0 | 用 `$product-image-localization` 把这批商品图改成英文并另存，逐张确认成品小于 2,000,000 字节。 |
+| [商品图英文翻译与验收](skills/product-image-localization/SKILL.md) | 1.0.1 | 用 `$product-image-localization` 把这批商品图改成英文并另存，逐张确认成品小于 2,000,000 字节。 |
 | [Shopee 马来站按模板定价与填价](skills/shopee-my-pricing-fill/SKILL.md) | 1.0.0 | 用 `$shopee-my-pricing-fill` 按我的定价模板计算各规格 RM 售价，填完逐项回读，停在确认发布前。 |
 | [Shopee 马来站上架审查](skills/shopee-my-listing-review/SKILL.md) | 1.0.0 | 用 `$shopee-my-listing-review` 只读检查指定商品，逐 SKU 列出合规风险、买家展示问题和成本利润率。 |
-| [商品视频处理](skills/product-video-processing/SKILL.md) | 0.1.0 | 用 `$product-video-processing` 替换这条商品视频的中文字幕与旁白，导出后完整播放验收。 |
+| [商品视频处理](skills/product-video-processing/SKILL.md) | 0.1.1 | 用 `$product-video-processing` 替换这条商品视频的中文字幕与旁白，导出后完整播放验收。 |
 
 ## 整批上品的输入与交付
 
@@ -27,6 +27,7 @@
 
 ## 版本记录
 
+- 整批工作流 1.0.1、商品图 1.0.1、商品视频 0.1.1（2026-12-08）明确上架图组最多 9 张及主图排序，在本地归档源素材后使用专用工具处理，去除水印、工厂商标和工厂信息，英文配音采用轻柔美式女声。版本标签为 `shopee-my-listing-workflow-v1.0.1`。
 - Shopee 马来站商品上架工作流 1.0.0（2026-12-08）串接五个独立技能，增加逐件建档与恢复、首次刊登前定价、价格史警告的草稿处置和飞书逐格回读。版本标签为 `shopee-my-listing-workflow-v1.0.0`。
 - 妙手商品文案优化 1.4.0（2026-11-30）标题采用马来语和英文核心词、属性词、场景词及流量词，详情用场景 emoji 展开多种实际用法。
 - 妙手商品文案优化 1.3.0（2026-11-30）细化英文标题的品类词与选购差异、推荐语的使用场景，以及逐款包装内容的写法。
@@ -37,6 +38,6 @@
 
 - 文案和审查可使用商品事实、截图或导出文件。实际修改后台时，需要可操作的浏览器和已登录的对应账号，并按本次指令执行填写、保存或发布。
 - 定价请提供当前工作簿和商品规格。定价模板、店铺数据及实物素材由使用者自行提供。适用费率、发布规则和字段以本次站点及后台所示为准。
-- 图片大小校验和利润算术脚本使用 Python 3。视频处理可使用 FFmpeg、ffprobe 或等效工具，以及可用的英文配音工具。独立视频技能仍为 0.1.0。整批工作流参考了既有批次的成片上传与保存记录。
+- 图片大小校验和利润算术脚本使用 Python 3。视频处理可使用 FFmpeg、ffprobe 或等效工具，以及可用的英文配音工具。整批工作流参考了既有批次的成片上传与保存记录。
 
 整批流程在正式刊登前核对最终售价，并在刊登、创建活动及回写台账后分别核对保存结果。各版本以对应 `SKILL.md` 的 `metadata.version` 为准。
