@@ -10,10 +10,10 @@
 
 | Skill | 当前版本 | 示例指令 |
 | --- | --- | --- |
-| [Shopee 马来站商品上架工作流](skills/shopee-my-listing-workflow/SKILL.md) | 1.0.4 | 用 `$shopee-my-listing-workflow` 处理飞书选品台账里指定的批次，从现有进度接续，按本批授权处理并回写状态。 |
+| [Shopee 马来站商品上架工作流](skills/shopee-my-listing-workflow/SKILL.md) | 1.0.5 | 用 `$shopee-my-listing-workflow` 处理飞书选品台账里指定的批次，从现有进度接续，按本批授权处理并回写状态。 |
 | [妙手商品文案优化](skills/miaoshou-listing-edit/SKILL.md) | 1.4.0 | 用 `$miaoshou-listing-edit` 优化当前商品的双语核心词标题、多场景英文描述和 SKU 名称，直接填入编辑器后告诉我。 |
 | [商品图英文翻译与验收](skills/product-image-localization/SKILL.md) | 1.0.1 | 用 `$product-image-localization` 把这批商品图改成英文并另存，逐张确认成品小于 2,000,000 字节。 |
-| [Shopee 马来站按模板定价与填价](skills/shopee-my-pricing-fill/SKILL.md) | 1.0.0 | 用 `$shopee-my-pricing-fill` 按我的定价模板计算各规格 RM 售价，填完逐项回读，停在确认发布前。 |
+| [Shopee 马来站按模板定价与填价](skills/shopee-my-pricing-fill/SKILL.md) | 1.0.1 | 用 `$shopee-my-pricing-fill` 按默认 5% 总成本利润率和六折折前价计算各规格 RM 售价，填完逐项回读，停在确认发布前。 |
 | [Shopee 马来站上架审查](skills/shopee-my-listing-review/SKILL.md) | 1.0.0 | 用 `$shopee-my-listing-review` 只读检查指定商品，逐 SKU 列出合规风险、买家展示问题和成本利润率。 |
 | [商品视频处理](skills/product-video-processing/SKILL.md) | 0.1.1 | 用 `$product-video-processing` 替换这条商品视频的中文字幕与旁白，导出后完整播放验收。 |
 
@@ -27,6 +27,7 @@
 
 ## 版本记录
 
+- 整批工作流 1.0.5、定价技能 1.0.1（2026-12-09）将妙手逐 SKU 货源价设为默认采购成本，因货源价已包含国内运费而将国内运费设为 ¥0。默认按总成本利润率 5% 反推六折折后成交价，再计算 RM0.01 向上取分的六折折前价。
 - 整批工作流 1.0.4（2026-12-09）明确飞书台账中的预期商品内容只用于选品记录，实际货源链接及当前货源事实决定最终商品、规格和售卖配置。台账与货源不一致时按货源修正，不因差异本身暂停。
 - 整批工作流 1.0.3（2026-12-09）加入发布前货源、SKU 和素材核验，明确妙手发布、Shopee 发布预览取藏价、店铺图组和视频回读及中断恢复。此版本一并发布此前新增的零库存 SKU 规则。版本标签为 `shopee-my-listing-workflow-v1.0.3`。
 - 整批工作流 1.0.1、商品图 1.0.1、商品视频 0.1.1（2026-12-08）明确上架图组最多 9 张及主图排序，在本地归档源素材后使用专用工具处理，去除水印、工厂商标和工厂信息，英文配音采用轻柔美式女声。版本标签为 `shopee-my-listing-workflow-v1.0.1`。

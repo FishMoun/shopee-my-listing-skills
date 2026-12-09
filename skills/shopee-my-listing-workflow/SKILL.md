@@ -2,7 +2,7 @@
 name: shopee-my-listing-workflow
 description: 执行或续跑 Shopee 马来站跨境商品批量上架，从飞书选品台账和妙手逐件采集，接续文案、图片、视频、审查、定价、刊登、折扣活动和台账回写。只处理单项时优先使用对应子技能。
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
 ---
 
 # Shopee 马来站商品上架工作流
