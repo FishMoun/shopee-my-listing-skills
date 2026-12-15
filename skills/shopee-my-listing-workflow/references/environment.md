@@ -16,7 +16,7 @@
 
 先确认 `selection_document_url` 和 `selection_sheet_id` 同属实际「选品台账」，且与「已上架商品信息」区分。随后在本会话做只读探测，把观测结果传回预检。可重复运行，脚本本身不连接外部服务，也不保存会话状态。
 
-- 飞书 API 实际读到目标范围后才传 `--ledger-api verified`。已确认没有连接器或 CLI 通道时传 `--ledger-api unavailable`。找得到 CLI 仍需验证登录授权。
+- 飞书 API 实际读到目标范围后才传 `--ledger-api verified`。已确认没有连接器或 CLI 通道时传 `--ledger-api unavailable`。支持 `workspace.lark_cli` 指定已有的官方 CLI 路径，未指定时才从 PATH 查找。找得到 CLI 仍需验证登录授权。
 - Playwright 仅列出空白标签时传 `--browser-state blank`。已连接、还未核对目标页时传 `connected`。已打开选品文档并核对真实页签后传 `verified`。连接失败时传 `unavailable`。
 - 选品默认走 API。记录具体 API 卡点并按本批约定获准回退后，才传 `--selection-route web`。该选项只改变选品读取的就绪条件。后续回填仍按飞书回读规则单独核对。
 - 用户要求遇错停审时，在第一处实际卡点说明当前状态和续跑位置，确认后再继续。配置缺项、API 不可用或目标页未验收都不能当作开工通过。

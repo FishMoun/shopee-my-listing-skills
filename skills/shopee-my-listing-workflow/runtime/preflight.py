@@ -31,7 +31,7 @@ def local_config(path, cwd):
     if not isinstance(workspace, dict) or not isinstance(business, dict):
         raise ValueError("workspace 和 business 必须是 JSON 对象")
     fields = (
-        (workspace, ("root", "archive_dir", "ffmpeg", "ffprobe")),
+        (workspace, ("root", "archive_dir", "ffmpeg", "ffprobe", "lark_cli")),
         (business, ("market", "brand_name", "target_shop_id", "miaoshou_shop_id", "published_xlsx", "review_xlsx",
                     "selection_document_url", "selection_sheet_id", "published_document_url", "published_sheet_id")),
     )
@@ -115,13 +115,18 @@ def check_selection(business):
     return "就绪", "选品文档和子表 ID 已配置；会话读取状态另行检查"
 
 
-def check_ledger_api(state):
+def check_ledger_api(state, workspace, root):
     if state == "verified":
         return "就绪", "本次会话已对目标表执行 API 只读查询"
     if state == "unavailable":
         return "缺失", "本次会话没有可用的飞书表格 API 通道"
+    configured = workspace.get("lark_cli")
+    if configured:
+        if not resolve_path(configured, root).is_file():
+            return "待配置", "workspace.lark_cli 指向的文件不存在"
+        return "待验证", "已定位本机配置中的 lark-cli，仍需核对授权并实际读取目标范围"
     if shutil.which("lark-cli"):
-        return "待验证", "检测到 lark-cli，仍需核对授权并实际读取目标范围"
+        return "待验证", "在 PATH 检测到 lark-cli，仍需核对授权并实际读取目标范围"
     return "待验证", "PATH 未检测到 lark-cli；尚需确认本会话是否有已授权的飞书连接器"
 
 
@@ -142,7 +147,7 @@ def inspect_capability(spec, workspace, business, root, session):
     if probe == "selection":
         return check_selection(business)
     if probe == "ledger":
-        return check_ledger_api(session.ledger_api)
+        return check_ledger_api(session.ledger_api, workspace, root)
     if probe == "browser":
         return check_browser(session.browser_state)
     if probe == "selection_web":

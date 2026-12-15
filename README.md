@@ -19,7 +19,7 @@ Claude Code 将命令中的 `--client codex` 改为 `--client claude`。要限�
 
 | Skill | 当前版本 | 示例指令 |
 | --- | --- | --- |
-| [Shopee 马来站商品上架工作流](skills/shopee-my-listing-workflow/SKILL.md) | 1.3.1 | 用 `$shopee-my-listing-workflow` 默认通过妙手 MCP 逐件准备商品并交付本地价格，等我人工审核确认后再刊登。 |
+| [Shopee 马来站商品上架工作流](skills/shopee-my-listing-workflow/SKILL.md) | 1.3.2 | 用 `$shopee-my-listing-workflow` 默认通过妙手 MCP 逐件准备商品并交付本地价格，等我人工审核确认后再刊登。 |
 | [妙手商品文案优化](skills/miaoshou-listing-edit/SKILL.md) | 1.4.2 | 用 `$miaoshou-listing-edit` 优化标题、英文描述和 SKU 名称。授权保存时优先用妙手 MCP。 |
 | [商品图英文翻译与验收](skills/product-image-localization/SKILL.md) | 1.2.3 | 用 `$product-image-localization` 归档全部原图，从原始比例约 1:1 的图片中选主图并排序，逐张确认成品小于 2,000,000 字节。 |
 | [Shopee 马来站按模板定价与填价](skills/shopee-my-pricing-fill/SKILL.md) | 1.3.2 | 用 `$shopee-my-pricing-fill` 按内置工作簿算六折折前价，逐 SKU 取小数第二位为 9 的 RM 售价并复算利润。 |
@@ -36,6 +36,8 @@ Claude Code 将命令中的 `--client codex` 改为 `--client claude`。要限�
 商品子目录按主图、详情图及 SKU 图分组归档 JPG 原图，另存去重后的 JPG 英文成品，保存采集原视频及按需处理的成片。另存英文标题、描述和规格名，以及逐 SKU 定价信息。价格记录包含采购成本及币种、商品平均包装重量、重量来源及同款 SKU 共用的卖家藏价、折前价、预计折后价、总成本、利润和成本利润率，并注明证据来源与待核项。后台回填后记录实际编辑、保存和发布状态。
 
 ## 版本记录
+
+- 套件 1.3.2 支持在本机配置中指定已有的官方飞书 CLI 路径，并要求用实际选品表的只读请求验证授权。
 
 - 套件 1.3.1 独立检查选品文档与子表、飞书 API、浏览器目标页，并明确遇错停审和已刊登商品复核。
 

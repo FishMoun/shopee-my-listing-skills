@@ -4,7 +4,8 @@
     "root": "~/Documents/Shopee",
     "archive_dir": "商品编辑",
     "ffmpeg": null,
-    "ffprobe": null
+    "ffprobe": null,
+    "lark_cli": null
   },
   "business": {
     "market": "MY",

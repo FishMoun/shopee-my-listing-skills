@@ -100,6 +100,22 @@ class SuiteTests(unittest.TestCase):
             sync = json.loads(run(PREFLIGHT, *fallback, "--stage", "sync", code=1))
             self.assertTrue(sync["checks"]["ledger"]["required"])
 
+    def test_ledger_checks_configured_cli_outside_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            config = root / "config.json"
+            executable = root / "lark-cli-local"
+            config.write_text(json.dumps({"schema": 1, "workspace": {
+                "root": str(root), "lark_cli": executable.name,
+            }}), encoding="utf-8")
+            args = ["--config", config, "--stage", "selection", "--json"]
+            missing = json.loads(run(PREFLIGHT, *args, code=1))
+            self.assertEqual(missing["checks"]["ledger"]["status"], "待配置")
+            executable.touch()
+            found = json.loads(run(PREFLIGHT, *args, code=1))
+            self.assertEqual(found["checks"]["ledger"]["status"], "待验证")
+            self.assertIn("本机配置", found["checks"]["ledger"]["detail"])
+
     def test_profit_and_sls_billing(self):
         calc = SKILLS / "shopee-my-pricing-fill/scripts/calculate_sls_fee.py"
         fee = json.loads(run(calc, "--weights-kg", "0.2", "0.201"))
