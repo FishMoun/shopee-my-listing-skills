@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "workspace": {
+    "root": "~/Documents/Shopee",
+    "archive_dir": "商品编辑",
+    "ffmpeg": null,
+    "ffprobe": null
+  },
+  "business": {
+    "market": "MY",
+    "target_shop_id": null,
+    "miaoshou_shop_id": null,
+    "selection_document_url": null,
+    "selection_sheet_id": null,
+    "published_document_url": null,
+    "published_sheet_id": null,
+    "published_xlsx": null,
+    "review_xlsx": null,
+    "brand_name": null
+  }
+}

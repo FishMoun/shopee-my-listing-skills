@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "version": "1.3.0",
+  "skills": [
+    "shopee-my-listing-workflow",
+    "shopee-my-listing-review",
+    "shopee-my-pricing-fill",
+    "miaoshou-listing-edit",
+    "product-image-localization",
+    "product-video-processing",
+    "product-shipping-ocr"
+  ],
+  "profiles": {
+    "install": [],
+    "prepare": [
+      "workspace",
+      "pillow"
+    ],
+    "collect": [
+      "workspace",
+      "ledger",
+      "miaoshou",
+      "browser"
+    ],
+    "price": [
+      "workspace",
+      "xlsx"
+    ],
+    "global": [
+      "workspace",
+      "miaoshou",
+      "browser",
+      "seller"
+    ],
+    "store": [
+      "workspace",
+      "shop",
+      "miaoshou",
+      "browser",
+      "seller",
+      "xlsx"
+    ],
+    "sync": [
+      "workspace",
+      "published",
+      "ledger",
+      "xlsx"
+    ],
+    "image": [
+      "pillow",
+      "image_edit"
+    ],
+    "video": [
+      "ffmpeg"
+    ],
+    "upload_video": [
+      "native_picker",
+      "browser",
+      "seller"
+    ],
+    "shipping_ocr": [
+      "shipping_ocr"
+    ]
+  },
+  "capabilities": {
+    "workspace": {
+      "label": "工作区与归档目录",
+      "probe": "workspace",
+      "guide": "在本机配置 workspace.root、workspace.archive_dir。"
+    },
+    "shop": {
+      "label": "马来站目标店铺",
+      "probe": "shop",
+      "guide": "在业务配置填写目标店铺 ID 或本批明确指定，再与实际店铺回读核对。"
+    },
+    "published": {
+      "label": "已上架商品本地表和飞书子表",
+      "probe": "published",
+      "guide": "填写已上架商品表及同步子表。用当次目标表核对子表和现值。"
+    },
+    "ledger": {
+      "label": "飞书精确范围读写与回读",
+      "probe": "session",
+      "commands": [
+        "lark-cli"
+      ],
+      "guide": "连接已授权的飞书表格 API 或官方 lark-cli。用本批目标表进行精确范围只读验证。API 有具体卡点时，已授权的网页回退须通过目标表定位和回读检查。"
+    },
+    "miaoshou": {
+      "label": "妙手 ERP",
+      "probe": "session",
+      "guide": "在客户端配置妙手 MCP 及凭据。只读查询目标店铺和必要工具；接口缺能力时，按流程验证已授权的网页备选。"
+    },
+    "browser": {
+      "label": "登录态网页操作",
+      "probe": "session",
+      "commands": [
+        "node",
+        "npx"
+      ],
+      "guide": "配置 Playwright MCP 与 Edge 扩展，连接实际登录会话并读取对应标签。依赖适配器需覆盖本步操作。"
+    },
+    "seller": {
+      "label": "Shopee 卖家中心",
+      "probe": "session",
+      "guide": "在 Edge 登录卖家中心，读取 MY 目标店铺并比对店铺 ID。"
+    },
+    "pillow": {
+      "label": "JPG 转码和图片查重",
+      "probe": "modules",
+      "modules": [
+        "PIL"
+      ],
+      "guide": "为运行预检的同一 Python 安装 Pillow。"
+    },
+    "xlsx": {
+      "label": "读取和核验 Excel",
+      "probe": "session",
+      "guide": "启用客户端表格能力，验证可读内置工作簿、公式及计算结果；若仅装 openpyxl，还需具有可靠的公式计算能力。"
+    },
+    "image_edit": {
+      "label": "参考图英文化",
+      "probe": "session",
+      "guide": "确认客户端有能接收参考图的图片编辑工具，或已具备图像参考中的本地路径并能完成成品验收。"
+    },
+    "image_local": {
+      "label": "本地 OCR 与图片译排全链路",
+      "probe": "modules",
+      "modules": [
+        "paddleocr",
+        "cv2",
+        "PIL",
+        "transformers",
+        "torch"
+      ],
+      "guide": "仅本地完整流程需要。按图片参考安装对应平台包和 M2M100 模型，另验证权重和推理。可按参考做人工读图加 OpenCV/Pillow。"
+    },
+    "ffmpeg": {
+      "label": "FFmpeg 与 ffprobe",
+      "probe": "ffmpeg",
+      "guide": "按 FFmpeg 官方页面安装，并放入 PATH 或设置本机可执行文件。已可用的 imageio-ffmpeg 只覆盖部分核验，按视频参考确认当步所需能力。"
+    },
+    "video_local": {
+      "label": "本地视频英文化组件",
+      "probe": "modules",
+      "modules": [
+        "faster_whisper",
+        "transformers",
+        "torch",
+        "kokoro"
+      ],
+      "guide": "仅按原片需要安装转录、翻译或配音组件以及对应模型。可用已验收的现有英文化结果。"
+    },
+    "native_picker": {
+      "label": "Edge 原生文件选择窗口",
+      "probe": "session",
+      "guide": "验证客户端可操作当前 Edge 原生文件选择。不具备时请用户执行选文件，或保留成片待上传。"
+    },
+    "shipping_ocr": {
+      "label": "副屏本地截图与系统 OCR",
+      "probe": "shipping_ocr",
+      "guide": "Windows 需要系统 PowerShell、简体中文 OCR 语言和扩展副屏。预检后还要验证只导航不读取及定向关标签。macOS 暂无经过验证的适配器。"
+    }
+  }
+}

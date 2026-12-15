@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "market": "MY",
+  "currency": "MYR",
+  "channels": {
+    "standard_goods_standard_delivery": {
+      "label": "马来西亚跨境标准渠道（普货）",
+      "step_g": "10",
+      "fee_per_step_myr": "0.15",
+      "source_url": "https://solutions.shopee.cn/sellers/pricing-simulator/",
+      "recorded_on": "2026-12-10",
+      "recorded_in": "批内核价参数所载 Shopee 官方 SLS 定价模拟器口径",
+      "recheck_before_store_publish": true
+    }
+  }
+}

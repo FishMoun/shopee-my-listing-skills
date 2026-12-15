@@ -2,3 +2,5 @@ __pycache__/
 *.py[cod]
 Thumbs.db
 .DS_Store
+config/*.local.json
+.shopee-my-suite.json
