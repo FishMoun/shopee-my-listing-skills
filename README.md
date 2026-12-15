@@ -21,7 +21,7 @@ Claude Code 将命令中的 `--client codex` 改为 `--client claude`。要限�
 | --- | --- | --- |
 | [Shopee 马来站商品上架工作流](skills/shopee-my-listing-workflow/SKILL.md) | 1.3.2 | 用 `$shopee-my-listing-workflow` 默认通过妙手 MCP 逐件准备商品并交付本地价格，等我人工审核确认后再刊登。 |
 | [妙手商品文案优化](skills/miaoshou-listing-edit/SKILL.md) | 1.4.2 | 用 `$miaoshou-listing-edit` 优化标题、英文描述和 SKU 名称。授权保存时优先用妙手 MCP。 |
-| [商品图英文翻译与验收](skills/product-image-localization/SKILL.md) | 1.2.3 | 用 `$product-image-localization` 归档全部原图，从原始比例约 1:1 的图片中选主图并排序，逐张确认成品小于 2,000,000 字节。 |
+| [商品图英文翻译与验收](skills/product-image-localization/SKILL.md) | 1.2.7 | 用 `$product-image-localization` 归档全部原图，从原始比例约 1:1 的图片中选主图并排序，逐张确认成品小于 2,000,000 字节。 |
 | [Shopee 马来站按模板定价与填价](skills/shopee-my-pricing-fill/SKILL.md) | 1.3.2 | 用 `$shopee-my-pricing-fill` 按内置工作簿算六折折前价，逐 SKU 取小数第二位为 9 的 RM 售价并复算利润。 |
 | [Shopee 马来站上架审查](skills/shopee-my-listing-review/SKILL.md) | 1.0.0 | 用 `$shopee-my-listing-review` 只读检查指定商品，逐 SKU 列出合规风险、买家展示问题和成本利润率。 |
 | [商品视频处理](skills/product-video-processing/SKILL.md) | 0.2.6 | 用 `$product-video-processing` 筛选采集原片，按需英文化中文配音和字幕并去除叠加水印，保留实拍包装文字。 |
