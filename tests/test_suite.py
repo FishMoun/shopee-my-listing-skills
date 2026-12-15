@@ -67,6 +67,39 @@ class SuiteTests(unittest.TestCase):
             config.write_text('{"schema": 1, "workspace": {"root": 3}}', encoding="utf-8")
             run(PREFLIGHT, *args, cwd=project, code=2)
 
+    def test_selection_reports_distinct_causes_and_web_fallback(self):
+        with tempfile.TemporaryDirectory() as temp:
+            config = Path(temp) / "config.json"
+            business = {"selection_document_url": "https://example.invalid/sheets/demo?sheet=source"}
+            args = ["--config", config, "--stage", "selection", "--json",
+                    "--ledger-api", "unavailable", "--browser-state", "blank"]
+
+            def save():
+                config.write_text(json.dumps({"schema": 1, "business": business}), encoding="utf-8")
+
+            save()
+            result = json.loads(run(PREFLIGHT, *args, code=1))
+            checks = result["checks"]
+            self.assertEqual(checks["selection"]["status"], "待配置")
+            self.assertEqual(checks["ledger"]["status"], "缺失")
+            self.assertIn("空白标签", checks["browser"]["detail"])
+
+            business["selection_sheet_id"] = "wrong"
+            save()
+            result = json.loads(run(PREFLIGHT, *args, code=1))
+            self.assertIn("不一致", result["checks"]["selection"]["detail"])
+
+            business["selection_sheet_id"] = "source"
+            save()
+            result = json.loads(run(PREFLIGHT, *args, "--selection-route", "web", code=1))
+            self.assertEqual(result["checks"]["selection_web"]["status"], "待验证")
+            fallback = [*args[:-1], "verified", "--selection-route", "web"]
+            result = json.loads(run(PREFLIGHT, *fallback))
+            self.assertTrue(result["ready"])
+            self.assertFalse(result["checks"]["ledger"]["required"])
+            sync = json.loads(run(PREFLIGHT, *fallback, "--stage", "sync", code=1))
+            self.assertTrue(sync["checks"]["ledger"]["required"])
+
     def test_profit_and_sls_billing(self):
         calc = SKILLS / "shopee-my-pricing-fill/scripts/calculate_sls_fee.py"
         fee = json.loads(run(calc, "--weights-kg", "0.2", "0.201"))

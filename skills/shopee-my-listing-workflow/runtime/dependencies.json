@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.3.0",
+  "version": "1.3.1",
   "skills": [
     "shopee-my-listing-workflow",
     "shopee-my-listing-review",
@@ -16,8 +16,13 @@
       "workspace",
       "pillow"
     ],
+    "selection": [
+      "selection",
+      "ledger"
+    ],
     "collect": [
       "workspace",
+      "selection",
       "ledger",
       "miaoshou",
       "browser"
@@ -78,13 +83,23 @@
       "probe": "published",
       "guide": "填写已上架商品表及同步子表。用当次目标表核对子表和现值。"
     },
+    "selection": {
+      "label": "飞书选品文档及子表",
+      "probe": "selection",
+      "guide": "核对选品文档、真实页签及子表 ID，填写 business.selection_document_url 和 business.selection_sheet_id。"
+    },
+    "selection_web": {
+      "label": "选品表网页回退",
+      "probe": "selection_web",
+      "guide": "飞书 API 有具体卡点时，按本批约定确认网页回退，并在浏览器核对选品文档和子表。"
+    },
     "ledger": {
-      "label": "飞书精确范围读写与回读",
-      "probe": "session",
+      "label": "飞书表格 API 通道",
+      "probe": "ledger",
       "commands": [
         "lark-cli"
       ],
-      "guide": "连接已授权的飞书表格 API 或官方 lark-cli。用本批目标表进行精确范围只读验证。API 有具体卡点时，已授权的网页回退须通过目标表定位和回读检查。"
+      "guide": "优先用已授权连接器或官方 lark-cli 读取目标表的实际范围，再按授权写入和回读。"
     },
     "miaoshou": {
       "label": "妙手 ERP",
@@ -93,7 +108,7 @@
     },
     "browser": {
       "label": "登录态网页操作",
-      "probe": "session",
+      "probe": "browser",
       "commands": [
         "node",
         "npx"

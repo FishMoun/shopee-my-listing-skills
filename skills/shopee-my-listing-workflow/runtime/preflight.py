@@ -10,7 +10,7 @@ import platform
 import shutil
 import subprocess
 import sys
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 
 RUNTIME = Path(__file__).resolve().parent
@@ -96,8 +96,59 @@ if (-not [Windows.Media.Ocr.OcrEngine, Windows.Foundation, ContentType=WindowsRu
     return "待验证", "副屏和语言已检测，需验证标签控制和截图权限"
 
 
-def inspect_capability(spec, workspace, business, root):
+def check_selection(business):
+    document = business.get("selection_document_url")
+    sheet = business.get("selection_sheet_id")
+    if not document or not sheet:
+        missing = [name for name in ("selection_document_url", "selection_sheet_id")
+                   if not business.get(name)]
+        return "待配置", "缺少 " + "、".join(missing)
+    target = urlsplit(document)
+    query_sheet = parse_qs(target.query, keep_blank_values=True).get("sheet")
+    if query_sheet is not None and query_sheet != [sheet]:
+        return "待配置", "选品文档 URL 指向的子表与配置的选品子表 ID 不一致"
+    published_url = business.get("published_document_url")
+    if published_url and sheet == business.get("published_sheet_id"):
+        published = urlsplit(published_url)
+        if (target.hostname, target.path.rstrip("/")) == (published.hostname, published.path.rstrip("/")):
+            return "待配置", "选品台账和已上架商品同步指向同一子表，请分别核对"
+    return "就绪", "选品文档和子表 ID 已配置；会话读取状态另行检查"
+
+
+def check_ledger_api(state):
+    if state == "verified":
+        return "就绪", "本次会话已对目标表执行 API 只读查询"
+    if state == "unavailable":
+        return "缺失", "本次会话没有可用的飞书表格 API 通道"
+    if shutil.which("lark-cli"):
+        return "待验证", "检测到 lark-cli，仍需核对授权并实际读取目标范围"
+    return "待验证", "PATH 未检测到 lark-cli；尚需确认本会话是否有已授权的飞书连接器"
+
+
+def check_browser(state):
+    if state == "verified":
+        return "就绪", "本次会话已打开并核对目标标签"
+    if state == "blank":
+        return "待验证", "Playwright 已连接，但仅看到空白标签；尚未打开目标表"
+    if state == "connected":
+        return "待验证", "Playwright 已连接，尚未核对目标文档、子表或登录态"
+    if state == "unavailable":
+        return "缺失", "本次会话未建立可用的浏览器连接"
+    return "待验证", "尚未执行浏览器只读检查；本机预检不会发起连接"
+
+
+def inspect_capability(spec, workspace, business, root, session):
     probe = spec["probe"]
+    if probe == "selection":
+        return check_selection(business)
+    if probe == "ledger":
+        return check_ledger_api(session.ledger_api)
+    if probe == "browser":
+        return check_browser(session.browser_state)
+    if probe == "selection_web":
+        if session.selection_route != "web":
+            return "待验证", "本次仍走 API；网页回退尚未启用"
+        return check_browser(session.browser_state)
     if probe == "session":
         found = [name for name in spec.get("commands", []) if shutil.which(name)]
         return "待验证", ("PATH 可见 " + "、".join(found) + "；" if found else "") + "需要客户端只读验收"
@@ -146,19 +197,24 @@ def inspect_capability(spec, workspace, business, root):
     raise ValueError(f"未知检查方式 {probe}")
 
 
-def report(manifest, profiles, config, cwd):
+def report(manifest, profiles, config, cwd, session):
     workspace, business, root = local_config(config, cwd)
-    required = {cap for stage in profiles for cap in manifest["profiles"][stage]}
+    stage_checks = {stage: list(caps) for stage, caps in manifest["profiles"].items()}
+    if session.selection_route == "web":
+        for stage in ("selection", "collect"):
+            stage_checks[stage].remove("ledger")
+            stage_checks[stage].append("selection_web")
+    required = {cap for stage in profiles for cap in stage_checks[stage]}
     checks = {}
     for name, spec in manifest["capabilities"].items():
-        status, detail = inspect_capability(spec, workspace, business, root)
+        status, detail = inspect_capability(spec, workspace, business, root, session)
         checks[name] = {
             "label": spec["label"],
             "status": status,
             "detail": detail,
             "guide": spec["guide"],
             "required": name in required,
-            "stages": [stage for stage, caps in manifest["profiles"].items() if name in caps],
+            "stages": [stage for stage, caps in stage_checks.items() if name in caps],
         }
     skill_root = RUNTIME.parent.parent
     missing_skills = [name for name in manifest["skills"] if not (skill_root / name / "SKILL.md").is_file()]
@@ -169,6 +225,7 @@ def report(manifest, profiles, config, cwd):
         "dependency_sha256": hashlib.sha256((RUNTIME / "dependencies.json").read_bytes()).hexdigest(),
         "system": platform.system(),
         "profiles": profiles,
+        "selection_route": session.selection_route,
         "config_found": config.is_file(),
         "config_path": str(config),
         "missing_skills": missing_skills,
@@ -186,10 +243,16 @@ def main():
     parser.add_argument("--stage", choices=manifest["profiles"], action="append")
     parser.add_argument("--config", type=Path,
                         default=Path(os.environ.get("SHOPEE_SKILL_CONFIG") or DEFAULT_CONFIG))
+    parser.add_argument("--selection-route", choices=("api", "web"), default="api",
+                        help="选品读取路径；网页回退须符合本批授权")
+    parser.add_argument("--ledger-api", choices=("unchecked", "unavailable", "verified"), default="unchecked",
+                        help="本次会话已观察到的飞书 API 状态")
+    parser.add_argument("--browser-state", choices=("unchecked", "unavailable", "blank", "connected", "verified"),
+                        default="unchecked", help="本次会话已观察到的浏览器状态")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     try:
-        result = report(manifest, args.stage or ["install"], args.config.expanduser().resolve(), Path.cwd())
+        result = report(manifest, args.stage or ["install"], args.config.expanduser().resolve(), Path.cwd(), args)
     except (OSError, ValueError) as error:
         print(f"预检配置错误：{error}", file=sys.stderr)
         return 2
