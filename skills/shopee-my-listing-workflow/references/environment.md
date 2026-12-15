@@ -25,7 +25,7 @@
 | --- | --- | --- |
 | 归档位置和业务资源 | 以本批用户明确指定的工作区、台账、目标店铺优先，配置提供默认值。相对业务路径从配置的工作区根解析，工作区根本身相对开工目录解析。核对目标实际存在及身份。 | 本批提供了缺省值时，可针对已核实的本批继续。目标身份有冲突就暂停相应操作。 |
 | 妙手 | 在已授权的妙手 MCP 查询商家、目标站点和本步所需工具，接口映射见[发布与媒体](miaoshou-mcp-publish-media.md)。 | 有具体缺项时按主流程核对当前后台状态，再用已授权的网页路径验证读写能力。访问被拒时结束该路径。 |
-| 网页与登录 | 首选 Microsoft Playwright MCP，列出有效标签并核对登录身份、店铺和必要页面功能。媒体响应导出见[原片捕获](../../product-video-processing/references/miaoshou-playwright-video-capture.md)。 | 先恢复原连接。确实缺少本步操作时，可核对已获授权的等效工具或请用户完成该步。 |
+| 网页与登录 | 首选 Microsoft Playwright MCP，列出有效标签并核对登录身份、店铺和必要页面功能。媒体响应导出见[原片捕获](../../product-video-processing/references/miaoshou-playwright-video-capture.md)。 | 遇到 `Transport closed` 直接用[独立 Playwright MCP](playwright-recovery.md)重连并回读原记录。工具或网页要求授权时按实际提示处理。 |
 | 飞书 | 通过已授权连接器或 `lark-cli` 读取本批目标表和精确范围。 | 按[飞书 API 与回写](batch-record.md#飞书-api-与回写)处理 API 卡点及网页回退。 |
 | 表格 | 读取内置工作簿，验证公式和逐 SKU 结果，并使用随附脚本复算相应数值。 | 找不到可用工作簿或计算工具时停止定价和依赖定价的提交。 |
 | 参考图英文化 | 在 Codex 使用可用的 ImageGen 原图编辑，也可按[本地参考](../../product-image-localization/references/local-image-translation.md)验证处理与交付能力。 | 只有归档或选图时无需图片编辑工具。 |

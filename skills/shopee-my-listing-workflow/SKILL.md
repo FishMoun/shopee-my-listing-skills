@@ -2,7 +2,7 @@
 name: shopee-my-listing-workflow
 description: 执行或续跑 Shopee 马来站跨境商品批量上货，逐件采集、认领、编辑并发布到全球商品库，交付本地逐 SKU 价格供用户审核，获准后发布到马来站店铺。只处理单项时优先使用对应子技能。
 metadata:
-  version: "1.3.2"
+  version: "1.3.3"
 ---
 
 # Shopee 马来站商品上架工作流
@@ -32,7 +32,7 @@ metadata:
 - 妙手 MCP 覆盖的上货动作优先通过它完成，包括查重、货源采集、查询原始商品及 SKU、编辑草稿、认领、查询类目属性和核验发布记录。写入前按采集箱 ID、规格和目标店铺核对，写入后重新读取对应记录。当前接口缺字段、无所需能力或连接不可用时，记录卡点并用 Microsoft Playwright MCP 处理相应网页步骤。提交结果不明时，先核对采集箱、全球库或发布记录，确认无对应结果才补交。
 - 全球库单独发布、站点数据同步和本地媒体处理见[全球库发布、站点数据与本地媒体](references/miaoshou-mcp-publish-media.md)。视频成片直接在 Shopee 卖家中心用 Edge 原生文件选择窗口上传。保存后重开同一全球商品回读封面和时长。
 - 默认用 `productCommonCollectBoxFetchItem` 采集本件货源，核对采集结果后立即使用 `productCommonCollectBoxClaimed` 认领到 `shopee`。记录公用采集箱 ID 和返回的 Shopee 采集箱 ID，后续文案、SKU、图片、视频和站点数据统一在对应 Shopee 未发布草稿处理。已有匹配的 Shopee 未发布草稿时直接接续。已有公用采集箱记录但尚未认领时，复用该记录认领。只能走网页时，使用「采集并自动认领」或在公用采集箱手动认领到 Shopee，确认落在「未发布」。
-- Playwright MCP 暂时失联时，先尝试恢复同一连接并核对已保存状态。只有恢复失败，或已定位到 Playwright 无法执行的具体操作，才说明卡点并使用本次会话已授权且确实可用的备选工具。工具明确拒绝访问或操作时，遵守该限制并记录阻塞。
+- Playwright 调用返回 `Transport closed` 时，按[独立 Playwright MCP 恢复步骤](references/playwright-recovery.md)直接建立新连接。用原有本机配置和授权，只读核对目标店铺和原记录，再续跑未完成步骤。其他连接异常先按实际原因排查。工具明确拒绝访问或要求授权时，按提示处理；已提交但回执丢失时先回读终态，确认无对应结果才补交。
 
 ### 批次准备
 
