@@ -34,7 +34,9 @@ class SuiteTests(unittest.TestCase):
             self.assertFalse(target.exists())
             run(INSTALLER, *args, "--apply")
             receipt = json.loads((target / ".shopee-my-suite.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(receipt["files"]), 7)
+            self.assertEqual(len(receipt["files"]), 8)
+            self.assertIn("SKILL.md", receipt["files"]["shopee-light-export-listing"])
+            self.assertIn("references/account-and-fulfillment.md", receipt["files"]["shopee-light-export-listing"])
             for skill, files in receipt["files"].items():
                 for relative, digest in files.items():
                     self.assertEqual(hashlib.sha256((target / skill / relative).read_bytes()).hexdigest(), digest)
@@ -119,8 +121,12 @@ class SuiteTests(unittest.TestCase):
     def test_profit_and_sls_billing(self):
         calc = SKILLS / "shopee-my-pricing-fill/scripts/calculate_sls_fee.py"
         fee = json.loads(run(calc, "--weights-kg", "0.2", "0.201"))
-        self.assertEqual(fee["billed_steps"], 21)
-        self.assertEqual(fee["seller_sls_hidden_fee_myr"], "3.15")
+        self.assertEqual(fee["pricing_basis"], "per_sku_actual_weight")
+        self.assertEqual(
+            [(sku["weight_g"], sku["billed_steps"], sku["seller_sls_hidden_fee_myr"])
+             for sku in fee["sku_calculations"]],
+            [("200", 20, "3.00"), ("201", 21, "3.15")],
+        )
         calc = SKILLS / "shopee-my-listing-review/scripts/calculate_profit.py"
         with tempfile.TemporaryDirectory() as temp:
             scenario = Path(temp) / "案例.json"

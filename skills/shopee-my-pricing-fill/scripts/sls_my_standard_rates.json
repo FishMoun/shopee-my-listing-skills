@@ -10,6 +10,11 @@
       "source_url": "https://solutions.shopee.cn/sellers/pricing-simulator/",
       "recorded_on": "2026-12-10",
       "recorded_in": "批内核价参数所载 Shopee 官方 SLS 定价模拟器口径",
+      "pricing_basis": "per_sku_actual_weight",
+      "pricing_basis_verified_on": "2026-12-17",
+      "platform_observed_basis": "maximum_declared_sku_weight",
+      "platform_observed_evidence": "238、240、241、242 店铺确认页展示的商品级实际藏价与全球商品最高申报 SKU 重量按每 10 g RM0.15 向上进档全部吻合。",
+      "publish_check": "报价按各 SKU 自身实际申报重量分别估算；刊登前核对店铺确认页实际藏价，记录平台是否按最高重量统一收取或其他原因，并判断差异合理性及利润影响。",
       "recheck_before_store_publish": true
     }
   }

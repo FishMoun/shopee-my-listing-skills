@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""按同款各 SKU 的包装重量计算平均重量及共用 SLS 卖家藏价。
+"""按同款各 SKU 的申报包装重量分别计算 SLS 卖家藏价。
 
 脚本只读取同目录下的本地费率文件，不访问网络。费率有记录日期，
 正式发布到马来站店铺前仍须核对最新官方口径。
@@ -49,9 +49,23 @@ def load_rate(channel: str) -> tuple[dict, dict]:
     return rates, channels[channel]
 
 
+def calculate_fee(
+    weight_g: Decimal,
+    step_g: Decimal,
+    fee_per_step: Decimal,
+) -> tuple[int, Decimal]:
+    billed_steps = int(
+        (weight_g / step_g).to_integral_value(rounding=ROUND_CEILING)
+    )
+    hidden_fee = (Decimal(billed_steps) * fee_per_step).quantize(
+        CENT, rounding=ROUND_HALF_UP
+    )
+    return billed_steps, hidden_fee
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="计算同款 SKU 的算术平均包装重量及共用 SLS 卖家藏价。"
+        description="按同款每个 SKU 的申报包装重量分别计算 SLS 卖家藏价。"
     )
     parser.add_argument(
         "--weights-kg",
@@ -84,34 +98,48 @@ def main() -> int:
             str(rate["fee_per_step_myr"]), "每档藏价"
         )
 
-        average_kg = sum(weights_kg, Decimal("0")) / Decimal(len(weights_kg))
-        average_g = average_kg * Decimal("1000")
-        billed_steps = int(
-            (average_g / step_g).to_integral_value(rounding=ROUND_CEILING)
-        )
-        hidden_fee = (Decimal(billed_steps) * fee_per_step).quantize(
-            CENT, rounding=ROUND_HALF_UP
-        )
+        sku_calculations = []
+        for sku_index, weight_kg in enumerate(weights_kg, start=1):
+            weight_g = weight_kg * Decimal("1000")
+            billed_steps, hidden_fee = calculate_fee(
+                weight_g, step_g, fee_per_step
+            )
+            sku_calculations.append(
+                {
+                    "sku_index": sku_index,
+                    "weight_kg": compact_decimal(weight_kg),
+                    "weight_g": compact_decimal(weight_g),
+                    "billed_steps": billed_steps,
+                    "seller_sls_hidden_fee_myr": f"{hidden_fee:.2f}",
+                    "formula": (
+                        f"ceil({compact_decimal(weight_g)} / "
+                        f"{compact_decimal(step_g)}) × "
+                        f"{compact_decimal(fee_per_step)} = "
+                        f"{hidden_fee:.2f} {rates['currency']}"
+                    ),
+                }
+            )
+
+        fees = [Decimal(item["seller_sls_hidden_fee_myr"]) for item in sku_calculations]
+        minimum_fee = min(fees)
+        maximum_fee = max(fees)
 
         result = {
             "market": rates["market"],
             "currency": rates["currency"],
             "channel": args.channel,
             "channel_label": rate["label"],
+            "pricing_basis": "per_sku_actual_weight",
             "sku_count": len(weights_kg),
             "input_weights_kg": [compact_decimal(item) for item in weights_kg],
-            "average_weight_kg": compact_decimal(average_kg),
-            "average_weight_g": compact_decimal(average_g),
             "step_g": compact_decimal(step_g),
             "rate_per_step_myr": compact_decimal(fee_per_step),
-            "billed_steps": billed_steps,
-            "seller_sls_hidden_fee_myr": f"{hidden_fee:.2f}",
-            "formula": (
-                f"ceil({compact_decimal(average_g)} / {compact_decimal(step_g)})"
-                f" × {compact_decimal(fee_per_step)}"
-                f" = {hidden_fee:.2f} {rates['currency']}"
-            ),
-            "shared_by_all_skus": True,
+            "sku_calculations": sku_calculations,
+            "hidden_fee_range_myr": {
+                "minimum": f"{minimum_fee:.2f}",
+                "maximum": f"{maximum_fee:.2f}",
+            },
+            "all_skus_same_hidden_fee": minimum_fee == maximum_fee,
             "source_url": rate["source_url"],
             "recorded_on": rate["recorded_on"],
             "recorded_in": rate["recorded_in"],
@@ -119,8 +147,10 @@ def main() -> int:
                 rate.get("recheck_before_store_publish", True)
             ),
             "warning": (
-                "本结果按本地费率记录估算。正式发布到马来站店铺前，"
-                "须核对当前渠道、货类、计费日期和最新官方费率。"
+                "每个 SKU 按自身申报重量独立估算，输入顺序必须与 SKU 列表一致。"
+                "正式发布到马来站店铺前，必须读取店铺确认页实际藏价并核对差异原因；"
+                "平台可能按最高重量统一收取，若实际高于预估并导致已审核价格未达目标，"
+                "停止提交、复算并重新取得价格确认。"
             ),
         }
         print(json.dumps(result, ensure_ascii=False, indent=2))

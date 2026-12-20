@@ -1,12 +1,12 @@
 # Shopee 马来站上品工作流
 
-这套 Codex Skills 支持 Shopee 马来站跨境商品的整批上架和单项处理。整批流程覆盖飞书选品台账、妙手采集、文案、图片、视频、审查、定价、正式刊登、促销和台账回写。
+这套 Codex Skills 支持 Shopee 马来站跨境商品的整批上架和单项处理，并提供妙手 ERP 的 Shopee 轻出海上货子技能。普通跨境店流程覆盖飞书选品台账、妙手采集、文案、图片、视频、审查、定价、正式刊登、促销和台账回写。
 
 ## 安装和使用
 
 从仓库根目录运行安装器。先运行不带 `--apply` 的命令，查看所需的本机软件、插件和按阶段启用的能力。下面给出当前 Windows 或 macOS 常见命令，使用实际存在的 Python 3.11+。
 
-| 本机 | 查看依赖 | 安装七个技能 |
+| 本机 | 查看依赖 | 安装技能套件 |
 | --- | --- | --- |
 | Windows / Codex | `py -3 scripts/install_suite.py --client codex` | `py -3 scripts/install_suite.py --client codex --apply` |
 | macOS / Codex | `python3 scripts/install_suite.py --client codex` | `python3 scripts/install_suite.py --client codex --apply` |
@@ -19,23 +19,26 @@ Claude Code 将命令中的 `--client codex` 改为 `--client claude`。要限�
 
 | Skill | 当前版本 | 示例指令 |
 | --- | --- | --- |
-| [Shopee 马来站商品上架工作流](skills/shopee-my-listing-workflow/SKILL.md) | 1.3.3 | 用 `$shopee-my-listing-workflow` 默认通过妙手 MCP 逐件准备商品并交付本地价格，等我人工审核确认后再刊登。 |
-| [妙手商品文案优化](skills/miaoshou-listing-edit/SKILL.md) | 1.4.2 | 用 `$miaoshou-listing-edit` 优化标题、英文描述和 SKU 名称。授权保存时优先用妙手 MCP。 |
-| [商品图英文翻译与验收](skills/product-image-localization/SKILL.md) | 1.2.7 | 用 `$product-image-localization` 归档全部原图，从原始比例约 1:1 的图片中选主图并排序，逐张确认成品小于 2,000,000 字节。 |
-| [Shopee 马来站按模板定价与填价](skills/shopee-my-pricing-fill/SKILL.md) | 1.3.2 | 用 `$shopee-my-pricing-fill` 按内置工作簿算六折折前价，逐 SKU 取小数第二位为 9 的 RM 售价并复算利润。 |
+| [Shopee 马来站商品上架工作流](skills/shopee-my-listing-workflow/SKILL.md) | 1.3.6 | 用 `$shopee-my-listing-workflow` 默认通过妙手 MCP 逐件准备商品并交付本地价格，等我人工审核确认后再刊登。 |
+| [Shopee 轻出海上货](skills/shopee-light-export-listing/SKILL.md) | 1.0.0 | 用 `$shopee-light-export-listing` 核对轻出海授权、指定商品的轻出海采集箱草稿和逐 SKU 预期结算价。 |
+| [妙手商品文案优化](skills/miaoshou-listing-edit/SKILL.md) | 1.5.0 | 用 `$miaoshou-listing-edit` 优化标题、英文描述和 SKU 名称。授权保存时优先用妙手 MCP。 |
+| [商品图英文翻译与验收](skills/product-image-localization/SKILL.md) | 1.2.8 | 用 `$product-image-localization` 归档原图，按货源主图顺序筛选合格图片，单独维护 SKU 图片。 |
+| [Shopee 马来站按模板定价与填价](skills/shopee-my-pricing-fill/SKILL.md) | 1.5.0 | 用 `$shopee-my-pricing-fill` 逐 SKU 计算藏价，将折后成交价取到 RM 分位以 9 结尾，再反推折前价并复算利润。 |
 | [Shopee 马来站上架审查](skills/shopee-my-listing-review/SKILL.md) | 1.0.0 | 用 `$shopee-my-listing-review` 只读检查指定商品，逐 SKU 列出合规风险、买家展示问题和成本利润率。 |
 | [商品视频处理](skills/product-video-processing/SKILL.md) | 0.2.6 | 用 `$product-video-processing` 筛选采集原片，按需英文化中文配音和字幕并去除叠加水印，保留实拍包装文字。 |
 | [商品价格和运费识别](skills/product-shipping-ocr/SKILL.md) | 1.0.0 | 在 Windows 副屏打开指定商品，用本地截图和系统 OCR 识别价格与运费。 |
 
 ## 整批上品的输入与交付
 
-运行整批工作流时，安装整套七个技能。提供飞书选品表或已有妙手采集箱、商品范围、目标马来站店铺和本批执行终点。定价默认读取定价技能自带的工作簿，涉及活动时提供本批活动参数。已有采集、草稿、上架或活动记录时，从已核验状态继续。
+运行普通跨境店整批工作流时，提供飞书选品表或已有妙手采集箱、商品范围、目标马来站店铺和本批执行终点。定价默认读取定价技能自带的工作簿，涉及活动时提供本批活动参数。已有采集、草稿、上架或活动记录时，从已核验状态继续。
 
 在本机配置或当批指定的归档目录下，按实际处理当天的上海日期创建 `M d` 目录，例如 `12 14`。同一天已有目录时直接使用。历史批次也按实际处理日期归档，用户明确指定本地归档目录时按其指定。每款商品建立独立子目录，同名不同采集记录用采集箱 ID 区分。跨日续跑在当天目录记录本次成果，并注明前次归档位置。
 
-商品子目录按主图、详情图及 SKU 图分组归档 JPG 原图，另存去重后的 JPG 英文成品，保存采集原视频及按需处理的成片。另存英文标题、描述和规格名，以及逐 SKU 定价信息。价格记录包含采购成本及币种、商品平均包装重量、重量来源及同款 SKU 共用的卖家藏价、折前价、预计折后价、总成本、利润和成本利润率，并注明证据来源与待核项。后台回填后记录实际编辑、保存和发布状态。
+商品子目录按主图、详情图及 SKU 图分组归档 JPG 原图，另存去重后的 JPG 英文成品，保存采集原视频及按需处理的成片。另存英文标题、描述和规格名，以及逐 SKU 定价信息。价格记录包含采购成本及币种、每个 SKU 的申报重量、重量来源、预计藏价、折前价、预计折后价、总成本、利润和成本利润率，并注明证据来源与待核项。店铺发布前核对平台实际藏价，后台回填后记录实际编辑、保存和发布状态。
 
 ## 版本记录
+
+- 套件 1.3.6 新增轻出海上货子技能，汇入主图筛选、图片导入、视频验收、逐 SKU 藏价和折后成交价取尾数规则。
 
 - 套件 1.3.3 增加 Playwright `Transport closed` 的独立连接恢复，可沿用现有 Edge 登录态接续工作。
 
